@@ -5,7 +5,6 @@ import os
 # The C helper behind collections.Counter; importing it directly skips the
 # ~5 ms cost of importing the whole collections package.
 from _collections import _count_elements
-from heapq import nlargest
 
 
 def main():
@@ -25,7 +24,9 @@ def main():
     _count_elements(counts, words)
 
     if len(counts) > 50:
-        threshold = nlargest(50, counts.values())[-1]
+        # 50th-largest count via C timsort over plain ints; avoids the
+        # ~1 ms heapq import and heapq.nlargest's Python-level loop.
+        threshold = sorted(counts.values())[-50]
         items = [(-c, w) for w, c in counts.items() if c >= threshold]
     else:
         items = [(-c, w) for w, c in counts.items()]
